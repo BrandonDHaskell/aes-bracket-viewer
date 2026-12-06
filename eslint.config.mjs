@@ -12,6 +12,9 @@ export default [{
         'no-unused-vars': ['error', { args: 'none' }],
         'no-redeclare': 'error',
         'no-dupe-keys': 'error',
-        'no-unreachable': 'error'
+        'no-unreachable': 'error',
+        // Tampermonkey's editor flags these on the installed script.
+        'no-multi-spaces': 'error',
+        'no-trailing-spaces': 'error'
     }
 }];

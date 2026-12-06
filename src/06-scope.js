@@ -503,7 +503,7 @@ function nodeTraceClass(nodeKey) {
     if (up && down) return 'trace-both';
     if (up) return 'trace-upstream';
     if (down) return 'trace-downstream';
-    return '';   // untraced elements are dimmed by the canvas-level .tracing class
+    return ''; // untraced elements are dimmed by the canvas-level .tracing class
 }
 
 function edgeTraceClass(edgeKey) {
@@ -513,6 +513,6 @@ function edgeTraceClass(edgeKey) {
     if (up && down) return 'trace-both';
     if (up) return 'trace-upstream';
     if (down) return 'trace-downstream';
-    return '';   // untraced elements are dimmed by the canvas-level .tracing class
+    return ''; // untraced elements are dimmed by the canvas-level .tracing class
 }
 
