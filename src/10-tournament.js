@@ -186,7 +186,8 @@ function layoutMetrics() {
 
 // Stages are columns in AES round order. Inside a stage, each pool or bracket is a block,
 // stacked in AES's published play order. Pools read left to right: entry routes, matches,
-// standings. Brackets keep AES's X/Y geometry, scaled so cards never overlap.
+// standings. Brackets keep AES's X/Y geometry, scaled so cards never overlap; a mirrored
+// consolation half is flipped to read left to right and placed below the main half.
 function layoutNodes(nodes) {
     const m = layoutMetrics();
     const playOrder = new Map(state.masterPlays.map((play, index) => [play.PlayId, index]));
@@ -260,31 +261,59 @@ function layoutPoolBlock(block, m) {
     return { positions, width, height: Math.max(matchesHeight, entriesHeight, standings ? m.standingsH : 0) };
 }
 
+// AES draws a consolation half (Reversed tree nodes) as a mirror image to the left of the
+// round-1 column it shares with the main half. Mirroring its columns around round 1 and
+// stacking it below the main half keeps every route on the map running left to right.
 function layoutBracketBlock(block, m) {
     const positions = new Map();
     const matches = block.nodes.filter(node => node.kind === 'match');
-    const columns = [...new Set(matches.map(node => Number(node.x) || 0))].sort((a, b) => a - b);
-    const byColumn = new Map(columns.map(column => [column, matches.filter(node => (Number(node.x) || 0) === column)]));
+    const main = matches.filter(node => !node.reversed);
+    const mirrored = matches.filter(node => node.reversed);
+    const pivot = main.length ? Math.min(...main.map(node => Number(node.x) || 0)) : 0;
+    const columnOf = node => node.reversed ? 2 * pivot - (Number(node.x) || 0) : (Number(node.x) || 0);
+    const columns = [...new Set(matches.map(columnOf))].sort((a, b) => a - b);
+    const columnIndex = new Map(columns.map((column, index) => [column, index]));
+    let height = 0;
+    for (const band of [main, mirrored]) {
+        if (!band.length) continue;
+        const top = height ? height + m.blockGap : 0;
+        const placed = layoutBracketBand(band, columnOf, m);
+        for (const [key, pos] of placed) {
+            positions.set(key, { x: columnIndex.get(pos.column) * (m.matchW + m.bracketGap), y: top + pos.y, w: m.matchW, h: m.matchH });
+            height = Math.max(height, top + pos.y + m.matchH);
+        }
+    }
+    const width = columns.length ? columns.length * (m.matchW + m.bracketGap) - m.bracketGap : 0;
+    return { positions, width, height };
+}
+
+// Rows come from AES's Y, scaled so the tightest pair in any column is one card plus a gap
+// apart, then pushed down within each column to prevent overlap.
+function layoutBracketBand(matches, columnOf, m) {
+    const byColumn = new Map();
+    for (const node of matches) {
+        const column = columnOf(node);
+        if (!byColumn.has(column)) byColumn.set(column, []);
+        byColumn.get(column).push(node);
+    }
     let minDelta = Infinity;
     for (const columnNodes of byColumn.values()) {
         const ys = columnNodes.map(node => Number(node.y) || 0).sort((a, b) => a - b);
         for (let i = 1; i < ys.length; i += 1) if (ys[i] > ys[i - 1]) minDelta = Math.min(minDelta, ys[i] - ys[i - 1]);
     }
     const scale = Number.isFinite(minDelta) ? (m.matchH + m.gapY) / minDelta : 1;
-    const minY = matches.length ? Math.min(...matches.map(node => Number(node.y) || 0)) : 0;
-    let height = 0;
-    columns.forEach((column, columnIndex) => {
-        const columnNodes = byColumn.get(column).sort((a, b) => (Number(a.y) || 0) - (Number(b.y) || 0) || compareMatchNodes(a, b));
+    const minY = Math.min(...matches.map(node => Number(node.y) || 0));
+    const placed = new Map();
+    for (const [column, columnNodes] of byColumn) {
+        columnNodes.sort((a, b) => (Number(a.y) || 0) - (Number(b.y) || 0) || compareMatchNodes(a, b));
         let floor = 0;
         for (const node of columnNodes) {
             const y = Math.max(floor, ((Number(node.y) || 0) - minY) * scale);
-            positions.set(node.key, { x: columnIndex * (m.matchW + m.bracketGap), y, w: m.matchW, h: m.matchH });
+            placed.set(node.key, { column, y });
             floor = y + m.matchH + m.gapY;
-            height = Math.max(height, y + m.matchH);
         }
-    });
-    const width = columns.length ? columns.length * (m.matchW + m.bracketGap) - m.bracketGap : 0;
-    return { positions, width, height };
+    }
+    return placed;
 }
 
 function compareMatchNodes(a, b) {

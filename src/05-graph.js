@@ -206,6 +206,7 @@ function walkBracketNodes(play, treeNode, matchKeyByPlayAndShort, bracketTreeLin
             state.nodes.set(currentKey, {
                 key: currentKey, kind: 'match', matchType: 'bracket', play, match,
                 x: treeNode.X ?? treeNode.x ?? 0, y: treeNode.Y ?? treeNode.y ?? 0,
+                reversed: Boolean(treeNode.Reversed),
                 court: match.Court?.Name || ''
             });
         }
