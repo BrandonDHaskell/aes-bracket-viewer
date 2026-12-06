@@ -10,11 +10,11 @@
     const DEFAULTS = {
         fetchTimeoutMs: 15000,
         poolSheetConcurrency: 6,
-        matchMinutes: 60,             // calendar event length when AES publishes no end time
-        lateGraceMinutes: 5,          // a court counts as late this long after a match's scheduled end
-        staleMatchMinutes: 60,        // an unposted match this long past its end is treated as over
-        mealBreakMinutes: 60,         // gaps this long are marked as time to eat
-        scenarioMaxRemaining: 8       // 2^8 = 256 outcome combinations
+        matchMinutes: 60, // calendar event length when AES publishes no end time
+        lateGraceMinutes: 5, // a court counts as late this long after a match's scheduled end
+        staleMatchMinutes: 60, // an unposted match this long past its end is treated as over
+        mealBreakMinutes: 60, // gaps this long are marked as time to eat
+        scenarioMaxRemaining: 8 // 2^8 = 256 outcome combinations
     };
 
     const APP_ID = 'aes-bracket-viewer';
@@ -25,17 +25,17 @@
     const MOBILE_QUERY = '(max-width: 700px)';
 
     const DEFAULT_PREFS = {
-        savedTeams: [],               // [{ code, name }], remembered from favorites or saved by hand
-        teamDivisions: {},            // eventKey -> teamId -> { divisionId, name, code }
-        divisionName: '',             // last division chosen, used when nothing better is known
+        savedTeams: [], // [{ code, name }], remembered from favorites or saved by hand
+        teamDivisions: {}, // eventKey -> teamId -> { divisionId, name, code }
+        divisionName: '', // last division chosen, used when nothing better is known
         divisionByEvent: {},
         timeZone: 'auto',
         density: 'compact',
         showEdgeLabels: true,
         showFuturePath: true,
         notify: false,
-        toolsOpen: false,             // Tournament options toolbar expanded
-        detailCollapsed: false,       // wide screens: Tournament detail panel hidden
+        toolsOpen: false, // Tournament options toolbar expanded
+        detailCollapsed: false, // wide screens: Tournament detail panel hidden
         warmupMinutes: 45
     };
 
@@ -58,7 +58,7 @@
             pendingPoolSheets: new Set(),
             lastUpdatedTimestamp: null,
             lastLoadedAt: null,
-            lastSyncedAt: null,           // last time AES confirmed the data is current (load or unchanged check)
+            lastSyncedAt: null, // last time AES confirmed the data is current (load or unchanged check)
             nodes: new Map(),
             edges: [],
             edgeByKey: new Map(),
@@ -142,9 +142,9 @@
         notice: '',
         perf: { requests: 0, load: null, buildMs: null, renders: {}, tournamentElements: 0, lastTraceMs: null },
         schedulerTimer: null,
-        checkIntervalMs: 60000,       // current backed-off interval between update checks
-        nextCheckAt: 0,               // when the next check is due (Infinity while one runs)
-        checkInfo: null,              // context behind the last scheduled check, shown in Details
+        checkIntervalMs: 60000, // current backed-off interval between update checks
+        nextCheckAt: 0, // when the next check is due (Infinity while one runs)
+        checkInfo: null, // context behind the last scheduled check, shown in Details
         lastCountdownAt: 0,
         ...freshDataState(),
         ...freshSelectionState()
